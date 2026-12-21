@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#10234a"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="180.png"><link rel="icon" href="icon.svg">
+<title>つみき｜月初の資産帳</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:610px;padding:22px 16px 44px;background:#f4f5ef;color:#193b36;font:15px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{margin:0 3px 18px;font-weight:700;font-size:20px}small,p,summary{font-size:13px;color:#546c64}p{line-height:1.7}
+button,input,select{font:inherit;color:inherit;min-height:44px;border:0;border-radius:13px;background:white;padding:8px 12px;cursor:pointer}
+button{font-size:14px;font-weight:600}button:active{opacity:.65}button:disabled{opacity:.3}
+.logo{display:inline-block;width:22px;height:21px;border-radius:5px;background:linear-gradient(#f5b958 39%,transparent 39% 49%,#168474 49%);vertical-align:-3px;margin-right:8px}
+section,form{padding:18px;background:white;border-radius:23px;margin:12px 0;box-shadow:0 3px 14px #16352e06}
+.hero{background:#103e39;color:white}.hero button,.hero select{background:#25504a;color:white}.nav button{font-size:24px;width:44px;padding:0}
+select{font-size:16px;font-weight:bold;text-align:center;max-width:65%}
+#total{font-size:clamp(23px,7.8vw,40px);font-weight:700;letter-spacing:-.04em;margin:5px 0}
+#change,.hero small{color:#c5dfd8;font-size:13px}
+.track{height:13px;background:#335854;border-radius:20px;overflow:hidden;display:flex;margin:20px 0 14px}
+.cash{background:#59dbc1}.invest{background:#ffbd63}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px}
+.split strong{display:block;margin-top:6px;font-size:clamp(12px,3.5vw,18px);overflow-wrap:anywhere}
+h2{font-size:16px;margin:0}#plot{display:flex;height:157px;gap:4px;background:repeating-linear-gradient(to top,#e6ece9 0 1px,transparent 1px 25%);margin:16px 0 36px}
+#plot button{position:relative;flex:1;min-width:0;background:transparent;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+#plot span{width:68%;max-width:48px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden}
+#plot i{width:100%}#plot b{position:absolute;top:103%;white-space:nowrap;font-size:12px;font-weight:500}
+#plot [aria-pressed=true]{background:#1464540c}#plot [aria-pressed=true] b{color:#087564;font-weight:bold;border-bottom:2px solid}
+label{display:flex;align-items:center;gap:8px;margin:12px 0;font-weight:600}
+input{width:0;flex:1;background:#f3f6f4;text-align:right;font-size:17px;cursor:text}
+.primary{width:100%;background:#087969;color:white;font-size:16px;min-height:50px}
+#remove{color:#a04332}#demo{background:#ffedca;padding:10px 14px;border-radius:14px;margin-bottom:12px}
+[hidden]{display:none!important}summary{cursor:pointer;padding:12px 0}details{margin:0 5px}
+#msg{font-size:14px;text-align:center;margin-top:8px}#msg:empty{display:none}
+textarea{display:block;width:100%;margin:6px 0 14px;padding:12px;border:0;border-radius:13px;background:#f3f6f4;color:inherit;font-family:inherit;font-size:16px;line-height:1.5;resize:vertical}
+#note{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #ffffff35;margin-top:16px;padding-top:12px;line-height:1.6;font-size:14px}
+.bank{background:#28aa9f}.pension{background:#ff8859}
+#accounts{margin-top:14px;font-size:12px;line-height:1.9}
+#accounts div{min-width:0;overflow-wrap:anywhere}
+#accounts .dot{margin-right:4px}
+#legacy{background:#fff1d6;border-radius:12px;padding:10px}
+
+html{--lines:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20preserveAspectRatio%3D%22none%22%20viewBox%3D%220%200%20160%20105%22%20fill%3D%22none%22%20stroke%3D%22%23ffda89%22%20stroke-width%3D%22.45%22%20opacity%3D%22.6%22%3E%3Cpath%20d%3D%22M0%200%20Q116%2043%20160%2010%22%2F%3E%3Cpath%20d%3D%22M6%200%20Q116%2043%20160%2013.8%22%2F%3E%3Cpath%20d%3D%22M12%200%20Q116%2043%20160%2017.6%22%2F%3E%3Cpath%20d%3D%22M18%200%20Q116%2043%20160%2021.4%22%2F%3E%3Cpath%20d%3D%22M24%200%20Q116%2043%20160%2025.2%22%2F%3E%3Cpath%20d%3D%22M30%200%20Q116%2043%20160%2029%22%2F%3E%3Cpath%20d%3D%22M36%200%20Q116%2043%20160%2032.8%22%2F%3E%3Cpath%20d%3D%22M42%200%20Q116%2043%20160%2036.599999999999994%22%2F%3E%3Cpath%20d%3D%22M48%200%20Q116%2043%20160%2040.4%22%2F%3E%3Cpath%20d%3D%22M54%200%20Q116%2043%20160%2044.199999999999996%22%2F%3E%3Cpath%20d%3D%22M60%200%20Q116%2043%20160%2048%22%2F%3E%3Cpath%20d%3D%22M66%200%20Q116%2043%20160%2051.8%22%2F%3E%3Cpath%20d%3D%22M72%200%20Q116%2043%20160%2055.599999999999994%22%2F%3E%3Cpath%20d%3D%22M78%200%20Q116%2043%20160%2059.4%22%2F%3E%3Cpath%20d%3D%22M84%200%20Q116%2043%20160%2063.199999999999996%22%2F%3E%3Cpath%20d%3D%22M90%200%20Q116%2043%20160%2067%22%2F%3E%3Cpath%20d%3D%22M96%200%20Q116%2043%20160%2070.8%22%2F%3E%3Cpath%20d%3D%22M102%200%20Q116%2043%20160%2074.6%22%2F%3E%3Cpath%20d%3D%22M108%200%20Q116%2043%20160%2078.39999999999999%22%2F%3E%3Cpath%20d%3D%22M114%200%20Q116%2043%20160%2082.2%22%2F%3E%3Cpath%20d%3D%22M120%200%20Q116%2043%20160%2086%22%2F%3E%3Cpath%20d%3D%22M126%200%20Q116%2043%20160%2089.8%22%2F%3E%3Cpath%20d%3D%22M132%200%20Q116%2043%20160%2093.6%22%2F%3E%3Cpath%20d%3D%22M138%200%20Q116%2043%20160%2097.39999999999999%22%2F%3E%3Cpath%20d%3D%22M144%200%20Q116%2043%20160%20101.19999999999999%22%2F%3E%3Cpath%20d%3D%22M150%200%20Q116%2043%20160%20105%22%2F%3E%3C%2Fsvg%3E");background:#edf0f6}body{padding:0 14px 40px;background:transparent;color:#142749;max-width:540px}
+header{background:#10234a;color:white;margin:0 -14px;padding:calc(12px + env(safe-area-inset-top)) 23px 6px}
+header small,header button{color:#f9dfaa}header button{background:transparent;padding:0}
+.logo{background:url("icon.svg") center/cover;width:32px;height:32px;vertical-align:-9px;border-radius:8px}
+.hero{margin:0 -14px -30px;padding:6px 24px 52px;border-radius:0;background:var(--lines) right top/50% 50% no-repeat,linear-gradient(145deg,#10234a,#172f5d 60%,#081a3b)}
+.nav{width:204px;margin:auto;border:1px solid #ffffff85;border-radius:30px;gap:0}
+.nav{background:#10234ae8}.hero select,.hero button{background:transparent;padding:0;appearance:none;text-align-last:center}
+.hero option{color:#10234a}.hero small{color:#ffe3a3;font-weight:600}
+#total{font:600 clamp(24px,9vw,43px) Georgia,serif;letter-spacing:0;margin:4px 0;overflow-wrap:anywhere}
+#change{color:#e0e7f6}.track{height:9px;margin:16px 0 10px;background:#ffffff28}
+.split strong{color:#ffdfa0}.split>div:last-child{text-align:right}
+section,form{box-shadow:0 6px 20px #15264a0a;border-radius:20px}
+.cash{background:#65adfa}.bank{background:#ff94b4}.invest{background:#74cf91}.pension{background:#ffcf58}
+small,p,summary{color:#596880}
+#accounts{display:block;font-size:15px;margin:10px 0}
+#accounts div,.metric{display:flex;align-items:center;padding:9px 0;border-top:1px solid #e9edf5;line-height:1.4;gap:5px}
+#accounts b,.metric b{margin-left:auto;text-align:right;overflow-wrap:anywhere}
+.primary{background:linear-gradient(120deg,#203e75,#081936);border:1px solid #d5ae60;color:#ffe6ad}
+#note{background:#f4f6fa;padding:12px;margin:8px 0;border-radius:10px;color:#425371}
+input,textarea,#year{background:#f2f5fa}
+#period{display:flex;background:#f0f3f9;padding:3px;border-radius:12px;margin:12px 0}
+#period button{flex:1;min-height:36px;background:none;color:#556581;padding:4px}
+#period .active{background:white;color:#112952;box-shadow:0 2px 6px #1324481c;border-radius:10px}
+#scroll{overflow-x:auto}#plot{margin:4px 0 42px;height:144px}
+#plot button{min-width:25px}#plot [aria-pressed=true]{background:#1836690a}
+#plot [aria-pressed=true] b{color:#10234a;border-bottom:2px solid #d0a553}
+#plot b{font-size:11px;line-height:16px}
+#demo{margin:0 -14px;border-radius:0;text-align:center;font-size:13px}
+#report h3{font-size:14px;margin:18px 0 8px;color:#94661d}
+#report p{margin-bottom:0}
+#hint{display:block;margin:6px 0 14px}
+#heading{margin:8px 0 14px}
+.hero .cash{background:#ffdf94}.hero .invest{background:#8eabdc}</style>
+<header><div><i class="logo"></i>つみき <small>月初の資産帳</small></div><button id="sample">記入例を見る</button></header>
+<div id="demo" hidden>サンプル表示中 · 実際の記録には残りません</div>
+<section class="hero">
+<div class="nav"><button id="prev" aria-label="前月">‹</button><select id="month" aria-label="記録する月"></select><button id="next" aria-label="翌月">›</button></div>
+<br><small>資産合計</small>
+<div id="total"></div><div id="change"></div>
+<div class="track"></div>
+<div class="split"><div><i class="dot cash"></i>貯金　<span id="cp"></span><strong id="cv"></strong></div>
+<div><i class="dot invest"></i>投資　<span id="ip"></span><strong id="iv"></strong></div></div>
+</section>
+<section><div class="row"><h2>資産の推移</h2><small id="scale"></small></div>
+<div id="period"><button value="6">6か月</button><button value="12">1年</button><button value="0">全期間</button></div>
+<div id="scroll"><div id="plot"></div></div><small id="hint"></small>
+<div id="accounts"></div><div id="note" hidden></div>
+<button class="primary" id="jump">記録する</button></section>
+<section><div class="row"><h2>年間レポート</h2><select id="year" aria-label="レポートの年"></select></div><div id="report"></div></section>
+<form id="entry">
+<div class="row"><h2 id="heading"></h2><button type="button" id="remove">削除</button></div>
+<p id="legacy" hidden></p><small>貯金</small><label><i class="dot cash"></i>ゆうちょ<input id="yu" inputmode="numeric" required placeholder="0" autocomplete="off">円</label>
+<label><i class="dot bank"></i>楽天<input id="raku" inputmode="numeric" required placeholder="0" autocomplete="off">円</label>
+<small>投資</small><label><i class="dot invest"></i>NISA<input id="nisa" inputmode="numeric" required placeholder="0" autocomplete="off">円</label>
+<label><i class="dot pension"></i>iDeco<input id="ideco" inputmode="numeric" required placeholder="0" autocomplete="off">円</label>
+<label for="memo">メモ <small>任意</small></label>
+<textarea id="memo" rows="3" placeholder="例：ボーナスの一部を貯金した"></textarea>
+<button class="primary" id="save"></button><div role="status" id="msg"></div>
+</form>
+<details><summary>保存先とバックアップ</summary>
+<p>記録はこのブラウザ内に保存します。端末変更や閲覧データの消去に備え、定期的にファイルに保存してください。読み込み時は同じ月の記録を上書きします。</p>
+<button id="export">ファイルに保存</button> <button id="load">読み込む</button><input type="file" hidden id="file" accept=".json,application/json"></details><p id="offline"></p>
+<script>
+const $=id=>document.getElementById(id),key='tsumiki-v1',now=new Date(),today=now.getFullYear()*12+now.getMonth()
+let month=today,end=today,data={},example=null
+const date=m=>Math.floor(m/12)+'年'+(m%12+1)+'月'
+const yen=n=>'¥'+n.toLocaleString('ja-JP')
+const valid=n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999999
+const ids=["yu","raku","nisa","ideco"],names=["ゆうちょ","楽天","NISA","iDeco"],colors=["cash","bank","invest","pension"]
+const totals=a=>!a?[0,0]:a.length<4?a.slice(0,2):[a[0]+a[1],a[2]+a[3]]
+const parts=a=>!a?[]:a.length<4?[a[0],0,a[1],0]:a.slice(0,4)
+function segments(a,total,vertical=false){
+ return parts(a).map((v,j)=>'<i class="'+colors[j]+'" style="'+(vertical?'height':'width')+':'+(total?v/total*100:0)+'%"></i>').join('')
+}
+function check(o){
+ if(!o||typeof o!=='object'||Array.isArray(o)||!Object.entries(o).every(([m,a])=>/^\d{5}$/.test(m)&&+m>=1900*12&&+m<10000*12&&Array.isArray(a)&&[2,4].some(n=>(a.length===n||a.length===n+1&&typeof a[n]==='string')&&a.slice(0,n).every(valid))))throw Error()
+ return o
+}
+let blocked=false
+try{data=check(JSON.parse(localStorage.getItem(key)??'{}'))}catch{blocked=true;alert('保存データを読み込めません。上書きを防ぐため保存を停止しました。')}
+function commit(o){
+ try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(check(o)));data=o;render();return true}
+ catch{alert('保存できませんでした。ブラウザの保存設定と空き容量をご確認ください。');return false}
+}
+let period=6
+$('year').onchange=()=>annual(+$('year').value)
+function annual(y){
+ const d=example||data,keys=Object.keys(d).map(Number).sort((a,b)=>a-b)
+ const years=[...new Set([now.getFullYear(),y,...keys.map(k=>Math.floor(k/12))])].sort((a,b)=>b-a)
+ $('year').replaceChildren(...years.map(v=>new Option(v+'年',v,false,v===y)))
+ const months=keys.filter(k=>Math.floor(k/12)===y)
+ const out=$('report'),start=months[0],finish=months.at(-1)
+ if(!months.length){out.innerHTML='<p>この年の記録はありません。</p>';return}
+ const a=d[start],b=d[finish],total=v=>totals(v).reduce((x,z)=>x+z),diff=total(b)-total(a)
+ const row=(label,value)=>'<div class="metric">'+label+'<b>'+value+'</b></div>'
+ const signed=n=>(n>0?'+':n<0?'−':'')+yen(Math.abs(n))
+ let html='<p>'+(start%12+1)+'月初 〜 '+(finish%12+1)+'月初　·　記録 '+months.length+'件</p>'
+ html+=row('最初の残高',yen(total(a)))
+ if(start===finish){out.innerHTML=html+'<p>同じ年にもう1か月記録すると、増減を表示します。</p>';return}
+ html+=row('最後の残高',yen(total(b)))+row('期間の増減額',signed(diff))+row('増減率',total(a)?(diff>0?'+':'')+(diff*100/total(a)).toFixed(1)+'%':'—')+row('月平均増減額',signed(Math.round(diff/(finish-start))))
+ html+='<h3>口座別の増減額</h3>'
+ html+=a.length>=4&&b.length>=4?names.map((n,j)=>row('<i class="dot '+colors[j]+'"></i>'+n,signed(b[j]-a[j]))).join(''):'<p>最初と最後の月に4種類の内訳を入力してください。</p>'
+ out.innerHTML=html+'<p>月平均は最初と最後の残高の差を、経過した'+(finish-start)+'か月で割った金額です。入出金も含みます。</p>'
+}
+
+function render(){
+ const d=example||data,a=d[month],prev=d[month-1],[c,i]=totals(a),sum=c+i,p=Math.round(c*1000/sum)
+ $('sample').textContent=example?'記録に戻る':'記入例を見る'
+ $('entry').hidden=!!example;$('demo').hidden=!example
+ $('month').replaceChildren()
+ for(let k=today;k>=Math.min(today-59,month-11,...Object.keys(d).map(Number))&&k>=22800;k--)
+ $('month').add(new Option(date(k),k,false,k===month))
+ $('next').disabled=month===today;$('prev').disabled=month===22800
+ $('total').textContent=a?yen(sum):'未記録'
+ const delta=prev?sum-totals(prev).reduce((x,y)=>x+y):0
+ $('change').textContent=!a?'月初の貯金残高と投資評価額を入力しましょう':prev?'前月比　'+(delta>0?'+':'')+yen(delta):'前月の記録なし'
+ $('cp').textContent=sum?p/10+'%':'—';$('ip').textContent=sum?(1000-p)/10+'%':'—'
+ document.querySelector('.track').innerHTML=sum?'<i style="background:linear-gradient(#fff0bb,#e0b35d);width:'+p/10+'%"></i><i style="background:#8eabdc;flex:1"></i>':''
+ annual(Math.floor(month/12))
+ const old=a&&a.length<4
+ $('accounts').hidden=!!old
+ $('accounts').innerHTML=a&&!old?names.map((n,j)=>'<div><i class="dot '+colors[j]+'"></i>'+n+'<b>'+yen(a[j])+'</b></div>').join(''):names.map((n,j)=>'<div><i class="dot '+colors[j]+'"></i>'+n+'<b>—</b></div>').join('')
+ $('legacy').hidden=!old
+ $('legacy').textContent='以前の記録は貯金 '+yen(c)+'、投資 '+yen(i)+' です。内訳を入力して更新できます。メモだけの変更は金額をすべて空欄にしてください。'
+ $('cv').textContent=a?yen(c):'—';$('iv').textContent=a?yen(i):'—'
+ chart()
+ $('jump').hidden=!!example
+ $('jump').textContent=a?'記録を編集':'＋　記録する'
+ function chart(){
+ const first=period?end-period+1:Math.min(month,...Object.keys(d).map(Number))
+ const months=Array.from({length:(period?end:today)-first+1},(_,j)=>first+j)
+ document.querySelectorAll('#period button').forEach(b=>b.classList.toggle('active',+b.value===period))
+ $('plot').style.minWidth=months.length>6?months.length*35+'px':'0'
+ const max=Math.max(...months.map(k=>totals(d[k]).reduce((x,y)=>x+y)))
+ $('scale').textContent=max?'上限 '+yen(max):'単位：円'
+ $('plot').replaceChildren()
+ for(const k of months){
+  const [u,v]=totals(d[k]),t=u+v,b=document.createElement('button')
+  b.setAttribute('aria-label',date(k)+(d[k]?yen(t):'未記録'))
+  b.setAttribute('aria-pressed',k===month)
+  b.innerHTML='<span style="height:'+(max?t/max*100:0)+'%">'+segments(d[k],t,true)+'</span><b>'+(k%12+1)+'月'+(k===first||k%12===0?'<br>'+Math.floor(k/12):'')+'</b>'
+  if(!t)b.prepend(d[k]?'0':'–')
+  b.disabled=k<22800;b.onclick=()=>go(k);$('plot').append(b)
+ }
+ $('hint').textContent=months.some(k=>d[k])?'月を選ぶと上に合計と比率を表示します。':'記録すると、貯金と投資が積み上げ棒グラフになります。'
+ const chosen=$('plot').querySelector('[aria-pressed=true]')
+ if(chosen)$('scroll').scrollLeft=chosen.offsetLeft-$('plot').firstChild.offsetLeft-$('scroll').clientWidth/2
+ }
+ document.querySelectorAll('#period button').forEach(b=>b.onclick=()=>{period=+b.value;end=Math.min(today,month+Math.max(0,period-1));chart()})
+ $('heading').textContent=date(month)+'の残高'
+ ids.forEach((id,j)=>{$(id).value=a&&!old?a[j].toLocaleString('ja-JP'):'';$(id).required=!old})
+ const memo=a?.[old?2:4]??''
+ $('memo').value=memo
+ $('note').textContent=memo
+ $('note').hidden=!memo.trim()
+ $('remove').hidden=!a;$('save').textContent=a?'記録を更新':'この月を記録'
+ $('msg').textContent=''
+}
+function go(k){month=k;if(period&&(k>end||k<=end-period))end=k;render()}
+$('prev').onclick=()=>go(month-1)
+$('next').onclick=()=>go(month+1)
+$('month').onchange=e=>go(+e.target.value)
+$('sample').onclick=()=>{
+ example=example?null:Object.fromEntries([[80,35],[86,39],[90,36],[88,52],[94,57],[96,64]].map((a,j)=>[today-5+j,[a[0]-30,30,a[1]-15,15].map(x=>x*10000)]))
+ if(example)for(let j=6;j<24;j++)example[today-j]=[500000-j*11000,300000-j*4000,260000-j*6000,120000-j*2000]
+ if(example)example[today].push('ボーナスの一部を投資に回した。')
+ end=today;go(today)
+}
+$('entry').onsubmit=e=>{
+ e.preventDefault()
+ const old=data[month]?.length<4
+ const a=old&&ids.every(id=>!$(id).value.trim())?data[month].slice(0,2):ids.map(id=>{
+ const s=$(id).value.normalize('NFKC').trim()
+ return /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(s)?Number(s.replaceAll(',','')):NaN
+ })
+ if(!a.every(valid)){$('msg').textContent='金額は0以上、12桁以内の整数で入力してください。';return}
+ if(old&&totals(a).some((v,j)=>v!==data[month][j])&&!confirm('以前の貯金・投資の合計と異なります。新しい金額で更新しますか？'))return
+ if($('memo').value.trim())a.push($('memo').value)
+ if(commit({...data,[month]:a}))$('msg').textContent=date(month)+'を保存しました'
+}
+$('remove').onclick=()=>{if(confirm(date(month)+'の金額とメモを削除しますか？')){const o={...data};delete o[month];commit(o)}}
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ a.download='tsumiki-'+date(today)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ try{const o=check(JSON.parse(await f.text()))
+ if(confirm(Object.keys(o).length+'か月分を取り込みます。同じ月は上書きしますか？')){example=null;commit({...data,...o})}}
+ catch{alert('ファイルを読み込めません。つみきのバックアップを選んでください。')}
+ e.target.value=''
+}
+$('jump').onclick=()=>{$('entry').scrollIntoView();$('yu').focus()}
+render()
+if(location.protocol==='file:')$('offline').textContent='PCプレビュー · 公開後にオフライン機能が有効になります。'
+else if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='✓ オフラインで利用できます'}).catch(()=>{$('offline').textContent='オフラインの準備ができませんでした。'})
+</script></html>
